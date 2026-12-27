@@ -22,29 +22,9 @@ npm --version
 npm install --legacy-peer-deps --no-audit --no-fund
 ```
 
-> Catatan: File `.npmrc` sudah mengaktifkan `legacy-peer-deps=true` agar konflik `esbuild` antara `vite` dan `drizzle-kit` tidak menghambat proses instalasi. Jika di Node 22 muncul peringatan `EBADENGINE` dari `@firebase/*`, hal itu aman diabaikan. Untuk melihat progres unduhan, tambahkan `--loglevel=http`.
-
-2. **Buat file `.env`** dari contoh `.env.example`, lalu sesuaikan kredensial PostgreSQL lokal Anda:
-
-```powershell
-Copy-Item .env.example .env
 ```
 
-Contoh isi `.env` lokal:
-
-```env
-APP_URL="http://localhost:3000"
-SQL_HOST="localhost"
-SQL_PORT="5432"
-SQL_USER="postgres"
-SQL_PASSWORD="password_postgres_anda"
-SQL_DB_NAME="vamptech"
-SQL_ADMIN_USER="postgres"
-SQL_ADMIN_PASSWORD="password_postgres_anda"
-ADMIN_EMAILS="email_anda@gmail.com"
-```
-
-3. **Buat database PostgreSQL** bernama `vamptech` (melalui pgAdmin atau `psql`), lalu dorong skema tabel dan isi data awal:
+2. **Buat database PostgreSQL** bernama `vamptech` (melalui pgAdmin atau `psql`), lalu dorong skema tabel dan isi data awal:
 
 ```powershell
 npm run db:push
