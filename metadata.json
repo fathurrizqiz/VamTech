@@ -1,0 +1,6 @@
+{
+  "name": "VampTech — Digital Services & Technology",
+  "description": "Practical digital services for students, campus organizations, developers, and small businesses: documents, creative design, web development, automation, digitalization, and server deployment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
