@@ -98,6 +98,10 @@ const serveUploadedFile = (req: Request, res: Response) => {
 };
 app.get('/uploads/:filename', serveUploadedFile);
 app.get('/api/uploads/:filename', serveUploadedFile);
+app.use(
+  '/src/assets/images',
+  express.static(path.resolve(process.cwd(), 'src/assets/images')),
+);
 
 // Helper: load site settings as a key-value map
 async function getSettingsMap(): Promise<Record<string, string>> {
