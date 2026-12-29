@@ -76,8 +76,9 @@ function rateLimit(maxRequests: number, windowMs: number) {
   };
 }
 
-// Serve uploaded portfolio/service thumbnails safely with path confinement
-app.get('/uploads/:filename', (req, res) => {
+// Serve uploaded portfolio/service thumbnails safely with path confinement.
+// Exposed on both /uploads and /api/uploads so reverse proxies that only forward /api/ still work.
+const serveUploadedFile = (req: Request, res: Response) => {
   const safeName = path.basename(req.params.filename || '');
   if (!safeName || !/^[a-zA-Z0-9._-]+$/.test(safeName)) {
     res.status(400).json({ error: 'Nama berkas tidak valid.' });
@@ -88,8 +89,15 @@ app.get('/uploads/:filename', (req, res) => {
     res.status(404).json({ error: 'Berkas tidak ditemukan.' });
     return;
   }
-  res.sendFile(resolved);
-});
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.sendFile(safeName, { root: uploadsDir, dotfiles: 'ignore' }, (err) => {
+    if (err && !res.headersSent) {
+      res.status(404).json({ error: 'Berkas tidak ditemukan.' });
+    }
+  });
+};
+app.get('/uploads/:filename', serveUploadedFile);
+app.get('/api/uploads/:filename', serveUploadedFile);
 
 // Helper: load site settings as a key-value map
 async function getSettingsMap(): Promise<Record<string, string>> {
@@ -371,7 +379,7 @@ app.post('/api/inquiries', rateLimit(15, 60_000), async (req, res) => {
     });
 
     const settings = await getSettingsMap();
-    const waPhone = settings['whatsapp_number'] || '62895384223639';
+    const waPhone = settings['whatsapp_number'] || '6281234567890';
     const messageLines = [
       `Halo VampTech, saya baru mengirim permintaan layanan.`,
       `Kode Order: ${result.order.orderCode}`,
@@ -1137,7 +1145,7 @@ app.post('/api/admin/upload', requireAuth, requireAdmin, (req, res) => {
     }
 
     fs.writeFileSync(targetPath, buffer);
-    res.status(201).json({ url: `/uploads/${filename}` });
+    res.status(201).json({ url: `/api/uploads/${filename}` });
   } catch (error) {
     console.error('Upload failed:', error);
     res.status(500).json({ error: 'Tidak dapat menyimpan gambar yang diunggah.' });
@@ -1288,8 +1296,8 @@ async function startServer() {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.get('*', (req, res) => {
-      if (req.path.startsWith('/api/')) {
-        res.status(404).json({ error: 'Rute API tidak ditemukan.' });
+      if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
+        res.status(404).json({ error: 'Sumber daya tidak ditemukan.' });
         return;
       }
       res.sendFile(path.join(distDir, 'index.html'));
