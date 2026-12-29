@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FileCode2 } from 'lucide-react';
-import { isSafeImageUrl } from '../lib/validation.ts';
+import { isSafeImageUrl, normalizeUploadedImageUrl } from '../lib/validation.ts';
 
 interface SafeImageProps {
   src?: string | null;
@@ -20,7 +20,8 @@ export function SafeImage({
   priority = false,
 }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
-  const validSrc = src && isSafeImageUrl(src) ? src : '';
+  const imageSrc = src ? normalizeUploadedImageUrl(src) : '';
+  const validSrc = imageSrc && isSafeImageUrl(imageSrc) ? imageSrc : '';
 
   if (!validSrc || failed) {
     return (

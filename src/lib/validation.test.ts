@@ -10,6 +10,7 @@ import {
   isSafeHttpUrl,
   isSafeImageUrl,
   isValidOrderStatus,
+  normalizeUploadedImageUrl,
   normalizeWhatsappNumber,
   slugify,
   validateInquiryPayload,
@@ -33,6 +34,11 @@ test('URL safety checks reject dangerous schemes', () => {
   assert.equal(isSafeHttpUrl('data:text/html,<script>alert(1)</script>'), false);
   assert.equal(isSafeImageUrl('/src/assets/images/demo.jpg'), true);
   assert.equal(isSafeImageUrl('//evil.example/x.png'), false);
+});
+
+test('legacy uploaded image paths use the proxy-compatible API route', () => {
+  assert.equal(normalizeUploadedImageUrl('/uploads/thumb.jpg'), '/api/uploads/thumb.jpg');
+  assert.equal(normalizeUploadedImageUrl('/api/uploads/thumb.jpg'), '/api/uploads/thumb.jpg');
 });
 
 test('detectSensitiveCredentialText catches private keys and root passwords', () => {

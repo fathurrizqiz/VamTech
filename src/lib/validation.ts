@@ -113,6 +113,10 @@ export function isSafeImageUrl(rawUrl: string): boolean {
   return isSafeHttpUrl(trimmed);
 }
 
+export function normalizeUploadedImageUrl(rawUrl: string): string {
+  return rawUrl.startsWith('/uploads/') ? `/api${rawUrl}` : rawUrl;
+}
+
 export function detectSensitiveCredentialText(text: string): boolean {
   const patterns = [
     /-----BEGIN [A-Z\s]*PRIVATE KEY-----/i,
